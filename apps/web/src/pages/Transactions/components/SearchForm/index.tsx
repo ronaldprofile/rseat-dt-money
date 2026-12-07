@@ -7,7 +7,9 @@ import * as S from "./styles";
 import { useContextSelector } from "use-context-selector";
 
 const searchFormSchema = zod.object({
-  query: zod.string().min(3),
+  query: zod
+    .string()
+    .refine((value) => value.length === 0 || value.length >= 3),
 });
 
 type SearchFormInputs = zod.infer<typeof searchFormSchema>;

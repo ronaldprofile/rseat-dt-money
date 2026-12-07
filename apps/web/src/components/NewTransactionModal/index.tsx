@@ -99,6 +99,7 @@ export function NewTransactionModal({
 
             <input
               type="number"
+              step="0.01"
               placeholder="Preço"
               id="price"
               {...register("price", { valueAsNumber: true })}
