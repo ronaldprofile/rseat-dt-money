@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Transaction {
+  id          String   @id @default(uuid(7))
+  description String
+  category    String
+  priceCents  Int
+  type        String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Goal {
+  id         Int    @id @default(autoincrement())
+  month      String @unique
+  valueCents Int
+}
