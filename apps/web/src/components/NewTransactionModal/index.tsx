@@ -1,10 +1,12 @@
 import { useEffect } from "react";
-import { useContextSelector } from "use-context-selector";
-import { TransactionsContext } from "../../contexts/Transactions/TransactionContext";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowCircleDown, ArrowCircleUp, X } from "phosphor-react";
-import { Transaction } from "../../services/transactionsStorage";
+import {
+  useCreateTransaction,
+  useUpdateTransaction,
+} from "../../hooks/useTransactionMutations";
+import { Transaction } from "../../services/transactions";
 import { CATEGORIES } from "../../constants/categories";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as zod from "zod";
@@ -43,15 +45,9 @@ export function NewTransactionModal({
     },
   });
 
-  const createTransaction = useContextSelector(
-    TransactionsContext,
-    (ctx) => ctx.createTransaction
-  );
+  const { mutateAsync: createTransaction } = useCreateTransaction();
 
-  const updateTransaction = useContextSelector(
-    TransactionsContext,
-    (ctx) => ctx.updateTransaction
-  );
+  const { mutateAsync: updateTransaction } = useUpdateTransaction();
 
   useEffect(() => {
     if (!open) {
@@ -65,11 +61,9 @@ export function NewTransactionModal({
     const { description, category, price, type } = data;
 
     if (transaction) {
-      await updateTransaction(transaction.id, {
-        description,
-        category,
-        price,
-        type,
+      await updateTransaction({
+        id: transaction.id,
+        data: { description, category, price, type },
       });
     } else {
       await createTransaction({

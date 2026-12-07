@@ -1,5 +1,5 @@
 import { SALES_CATEGORY } from "../constants/categories";
-import { Transaction } from "../services/transactionsStorage";
+import { Transaction } from "../services/transactions";
 import { MonthKey, daysInMonth, toMonthKey } from "./month";
 
 export type GoalStatus =

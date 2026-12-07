@@ -14,7 +14,8 @@ DT Money: a single-page personal finance app (Rocketseat course project) for rec
 - react-hook-form + zod (`@hookform/resolvers/zod`) for forms
 - `use-context-selector` for global state
 - phosphor-react for icons
-- json-server (dev dependency) plus axios. Both are legacy, see below.
+- axios for HTTP and TanStack Query (v5) for server state
+- json-server is a leftover dev dependency and is not used
 
 ## Commands
 
@@ -24,7 +25,7 @@ Both `yarn.lock` and `package-lock.json` are committed. The README uses `yarn`.
 - `yarn build`: type-check with `tsc`, then `vite build`
 - `yarn preview`: serve the production build
 - `yarn lint` / `yarn lint:fix`: ESLint on `src` (`.ts`/`.tsx`)
-- `yarn dev:server`: start json-server on `server.json` (port 3000, 500ms delay). The app does not currently need it.
+- The API must be running (`apps/api`, port 3333) for the app to show data. `dev:server` (json-server) is legacy.
 
 There is no test framework set up.
 
@@ -32,19 +33,15 @@ There is no test framework set up.
 
 ## Architecture
 
-**Persistence is localStorage, not an API.** `src/services/transactionsStorage.ts` owns the `Transaction` type and reads and writes the key `@dt-money:transactions`. The app originally fetched from json-server through `src/services/api.ts` (axios, `http://localhost:3000`). Nothing imports that file now, and `server.json` only holds seed data from the old setup.
+**Data comes from the API (`apps/api`, Fastify + Prisma).** `src/services/api.ts` is the axios instance (`VITE_API_URL`, default `http://localhost:3333`). `src/services/transactions.ts` and `src/services/goals.ts` hold the request functions and the shared types (`Transaction`, `TransactionFilters`, ...). Server state is managed by TanStack Query (`QueryClientProvider` in `App.tsx`, client in `src/lib/queryClient.ts`) and exposed through hooks in `src/hooks/`:
+- Queries: `useTransactions` (follows the active filters), `useAllTransactions` (unfiltered, feeds `useMonthlyMetrics`), `useSummary`, `usePaymentStatus` (payment overview), `useGoals`.
+- Mutations: `useCreateTransaction`, `useUpdateTransaction`, `useDeleteTransaction` (`useTransactionMutations.ts`), `useSetGoal`, `useRemoveGoal`. Transaction mutations invalidate the whole `["transactions"]` key, so list, summary and payment status refetch together.
+- Search, type filter and sorting are applied by the API (`/transactions?q&type&sort`), and the summary follows them. Payment status (`paymentStatus`, `remaining`) comes on each outcome from the API, computed over all transactions. Spec: `docs/specs/2026-11-23-status-pagamento-saidas.md`.
+- Transaction ids are UUID strings.
 
-**All state lives in one context.** `src/contexts/Transactions/` is split into two files:
-- `TransactionContext.tsx` creates the context with `use-context-selector`'s `createContext` and defines the shared types (`CreateTransactionData`, `TransactionTypeFilter`, `TransactionSortOrder`).
-- `TransactionProvider.tsx` keeps the raw transaction list plus `query`, `typeFilter` and `sortOrder`. It derives the filtered and sorted list in a `useMemo` and exposes it as `transactions`. Any change to the list is written back to localStorage in a `useEffect`.
+**Contexts hold UI state only.** `TransactionsContext` keeps `query`, `typeFilter` and `sortOrder`; `GoalsContext` keeps `selectedMonth`. Consumers read single fields with `useContextSelector(Ctx, ctx => ctx.x)`, not `useContext`, so keep doing that. `useTransactionFilters` turns the context values into the `TransactionFilters` the services expect.
 
-Things to know when working with this context:
-- Consumers read single fields with `useContextSelector(TransactionsContext, ctx => ctx.x)`, not `useContext`. This avoids unnecessary re-renders, so keep using it.
-- `transactions` in the context is the **filtered and sorted** list. `useSummary` (`src/hooks/useSummary.ts`) totals that list, so the summary cards follow the active search and filter.
-- Payment status badges on outcomes come from `getPaymentOverview` (`src/utils/paymentStatus.ts`, via `usePaymentStatus`). It is derived from `allTransactions`, never the filtered list: all incomes pay outcomes oldest first. It is not persisted. Spec: `docs/specs/2026-11-23-status-pagamento-saidas.md`.
-- `getTransactions(query)` only sets the search query. It is `async` and returns a Promise left over from the API version, as do `create`, `update` and `remove`.
-
-**UI layout:** `App.tsx` wraps everything in `ThemeProvider` → `GlobalStyles` → `TransactionsContextProvider` → the single page `pages/Transactions`. Shared components live in `src/components/` and page-only components in `src/pages/Transactions/components/`. The Transactions page controls `NewTransactionModal`, a Radix Dialog used for both create and edit: it opens in edit mode when it receives a `transaction` prop.
+**UI layout:** `App.tsx` wraps everything in `QueryClientProvider` → `ThemeProvider` → `GlobalStyles` → `TransactionsContextProvider` → the single page `pages/Transactions`. Shared components live in `src/components/` and page-only components in `src/pages/Transactions/components/`. The Transactions page controls `NewTransactionModal`, a Radix Dialog used for both create and edit: it opens in edit mode when it receives a `transaction` prop.
 
 ## Conventions
 

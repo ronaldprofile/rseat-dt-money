@@ -14,7 +14,7 @@ interface PaymentBadgeProps {
 }
 
 export function PaymentBadge({ payment }: PaymentBadgeProps) {
-  const { status, remaining } = payment;
+  const { paymentStatus: status, remaining } = payment;
   const { label, Icon } = statusDisplay[status];
 
   const description =

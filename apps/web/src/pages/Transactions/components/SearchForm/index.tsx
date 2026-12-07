@@ -21,13 +21,13 @@ export function SearchForm() {
     resolver: zodResolver(searchFormSchema),
   });
 
-  const getTransactions = useContextSelector(
+  const setQuery = useContextSelector(
     TransactionsContext,
-    (ctx) => ctx.getTransactions
+    (ctx) => ctx.setQuery
   );
 
-  async function handleSearchTransaction(data: SearchFormInputs) {
-    await getTransactions(data.query);
+  function handleSearchTransaction(data: SearchFormInputs) {
+    setQuery(data.query);
   }
 
   return (

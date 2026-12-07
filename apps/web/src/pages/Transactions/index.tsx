@@ -12,25 +12,19 @@ import { MonthlyComparison } from "./components/MonthlyComparison";
 import { PaymentOverview } from "./components/PaymentOverview";
 import { PaymentBadge } from "../../components/PaymentBadge";
 import { formatDate, formatPrice } from "../../utils/formatter";
-import { TransactionsContext } from "../../contexts/Transactions/TransactionContext";
-import { Transaction } from "../../services/transactionsStorage";
+import { Transaction } from "../../services/transactions";
+import { useTransactions } from "../../hooks/useTransactions";
+import { useDeleteTransaction } from "../../hooks/useTransactionMutations";
 import { usePaymentStatus } from "../../hooks/usePaymentStatus";
 
 import * as T from "./styles";
-import { useContextSelector } from "use-context-selector";
 
 export function Transactions() {
-  const transactions = useContextSelector(
-    TransactionsContext,
-    ctx => ctx.transactions
-  );
+  const { data: transactions = [] } = useTransactions();
 
-  const removeTransaction = useContextSelector(
-    TransactionsContext,
-    ctx => ctx.removeTransaction
-  );
+  const { mutate: removeTransaction } = useDeleteTransaction();
 
-  const paymentOverview = usePaymentStatus();
+  const { data: paymentOverview } = usePaymentStatus();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [transactionToEdit, setTransactionToEdit] =
@@ -68,13 +62,13 @@ export function Transactions() {
           <SortFilter />
         </T.FiltersBar>
 
-        <PaymentOverview overview={paymentOverview} />
+        {paymentOverview && <PaymentOverview overview={paymentOverview} />}
 
         <T.TableWrapper>
           <T.TransactionTable>
           <tbody>
             {transactions.map(transaction => {
-              const payment = paymentOverview.byId.get(transaction.id);
+              const { paymentStatus, remaining } = transaction;
 
               return (
                 <tr key={transaction.id}>
@@ -85,9 +79,13 @@ export function Transactions() {
                         {formatPrice(transaction.price)}
                       </T.PriceHighlight>
 
-                      {transaction.type === "outcome" && payment && (
-                        <PaymentBadge payment={payment} />
-                      )}
+                      {transaction.type === "outcome" &&
+                        paymentStatus &&
+                        remaining !== undefined && (
+                          <PaymentBadge
+                            payment={{ paymentStatus, remaining }}
+                          />
+                        )}
                     </T.PriceCell>
                   </td>
                   <td>{transaction.category}</td>

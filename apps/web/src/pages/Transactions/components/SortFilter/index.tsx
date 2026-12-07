@@ -1,7 +1,7 @@
 import { useContextSelector } from "use-context-selector";
 import { ArrowDown, ArrowUp, ClockCounterClockwise } from "phosphor-react";
 import { TransactionsContext } from "../../../../contexts/Transactions/TransactionContext";
-import { TransactionSortOrder } from "../../../../contexts/Transactions/TransactionContext";
+import { TransactionSortOrder } from "../../../../services/transactions";
 import * as S from "./styles";
 
 const options: {

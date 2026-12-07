@@ -1,14 +1,11 @@
-import { useMemo } from "react";
-import { useContextSelector } from "use-context-selector";
-import { TransactionsContext } from "../contexts/Transactions/TransactionContext";
-import { getPaymentOverview } from "../utils/paymentStatus";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPaymentOverview } from "../services/transactions";
+import { transactionsKey } from "./useTransactions";
 
-// Uses the raw list so search, filters and sorting never change a status
+// Computed over the whole list on the API, so filters never change a status
 export function usePaymentStatus() {
-  const allTransactions = useContextSelector(
-    TransactionsContext,
-    (ctx) => ctx.allTransactions
-  );
-
-  return useMemo(() => getPaymentOverview(allTransactions), [allTransactions]);
+  return useQuery({
+    queryKey: [...transactionsKey, "payment-overview"],
+    queryFn: fetchPaymentOverview,
+  });
 }

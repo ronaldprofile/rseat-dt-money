@@ -1,6 +1,6 @@
 import { CheckCircle, WarningCircle } from "phosphor-react";
 import { formatPrice } from "../../../../utils/formatter";
-import { PaymentOverview as Overview } from "../../../../utils/paymentStatus";
+import { PaymentOverview as Overview } from "../../../../services/transactions";
 import * as O from "./styles";
 
 interface PaymentOverviewProps {

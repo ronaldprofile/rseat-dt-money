@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { useContextSelector } from "use-context-selector";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "phosphor-react";
-import { GoalsContext } from "../../contexts/Goals/GoalsContext";
+import { useGoals, useRemoveGoal, useSetGoal } from "../../hooks/useGoals";
 import { MonthKey, formatMonth } from "../../utils/month";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as zod from "zod";
@@ -31,14 +30,11 @@ export function GoalModal({ open, onOpenChange, month }: GoalModalProps) {
     resolver: zodResolver(goalFormSchema),
   });
 
-  const currentGoal = useContextSelector(
-    GoalsContext,
-    (ctx) => ctx.goals[month]
-  );
+  const currentGoal = useGoals()[month];
 
-  const setGoal = useContextSelector(GoalsContext, (ctx) => ctx.setGoal);
+  const { mutateAsync: setGoal } = useSetGoal();
 
-  const removeGoal = useContextSelector(GoalsContext, (ctx) => ctx.removeGoal);
+  const { mutateAsync: removeGoal } = useRemoveGoal();
 
   useEffect(() => {
     if (!open) {
@@ -48,13 +44,13 @@ export function GoalModal({ open, onOpenChange, month }: GoalModalProps) {
     reset({ value: currentGoal });
   }, [open, currentGoal, reset]);
 
-  function handleSubmitGoal(data: GoalFormInputs) {
-    setGoal(month, data.value);
+  async function handleSubmitGoal(data: GoalFormInputs) {
+    await setGoal({ month, value: data.value });
     onOpenChange(false);
   }
 
-  function handleRemoveGoal() {
-    removeGoal(month);
+  async function handleRemoveGoal() {
+    await removeGoal(month);
     onOpenChange(false);
   }
 

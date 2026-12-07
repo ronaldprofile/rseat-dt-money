@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useContextSelector } from "use-context-selector";
-import { TransactionsContext } from "../contexts/Transactions/TransactionContext";
 import { GoalsContext } from "../contexts/Goals/GoalsContext";
 import {
   emptyMonthSummary,
@@ -8,14 +7,15 @@ import {
   getGoalProgress,
   groupByMonth,
 } from "../utils/monthlyMetrics";
+import { useAllTransactions } from "./useTransactions";
+import { useGoals } from "./useGoals";
+
+const noTransactions: never[] = [];
 
 export function useMonthlyMetrics() {
-  const allTransactions = useContextSelector(
-    TransactionsContext,
-    (ctx) => ctx.allTransactions
-  );
+  const { data: allTransactions = noTransactions } = useAllTransactions();
 
-  const goals = useContextSelector(GoalsContext, (ctx) => ctx.goals);
+  const goals = useGoals();
 
   const selectedMonth = useContextSelector(
     GoalsContext,

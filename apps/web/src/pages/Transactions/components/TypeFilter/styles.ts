@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components'
-import { TransactionTypeFilter } from '../../../../contexts/Transactions/TransactionContext'
+import { TransactionTypeFilter } from '../../../../services/transactions'
 
 interface FilterButtonProps {
   active: boolean
