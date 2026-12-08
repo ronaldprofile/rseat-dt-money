@@ -1,4 +1,4 @@
-import { SALES_CATEGORY } from "../constants/categories";
+import { SALES_CATEGORY } from "@dt-money/shared";
 import { Transaction } from "../services/transactions";
 import { MonthKey, daysInMonth, toMonthKey } from "./month";
 

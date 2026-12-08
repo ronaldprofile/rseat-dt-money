@@ -1,6 +1,6 @@
 import { CheckCircle, CircleHalf, WarningCircle } from "phosphor-react";
 import { formatPrice } from "../../utils/formatter";
-import { OutcomePayment } from "../../utils/paymentStatus";
+import { OutcomePayment } from "@dt-money/shared";
 import * as P from "./styles";
 
 const statusDisplay = {

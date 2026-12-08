@@ -1,46 +1,29 @@
-import { Category } from "../constants/categories";
-import { OutcomePayment } from "../utils/paymentStatus";
+import {
+  PaymentOverview,
+  Transaction,
+  TransactionBody,
+  TransactionSortOrder,
+  TransactionSummary,
+  TransactionType,
+} from "@dt-money/shared";
 import { api } from "./api";
 
-export type TransactionType = "income" | "outcome";
+export type {
+  PaymentOverview,
+  Transaction,
+  TransactionSortOrder,
+  TransactionSummary,
+  TransactionType,
+};
 
 export type TransactionTypeFilter = "all" | TransactionType;
 
-export type TransactionSortOrder = "date-desc" | "price-desc" | "price-asc";
-
-// paymentStatus and remaining only come on outcomes
-export interface Transaction extends Partial<OutcomePayment> {
-  id: string;
-  description: string;
-  category: Category;
-  price: number;
-  type: TransactionType;
-  created_at: string;
-}
-
-export interface CreateTransactionData {
-  description: string;
-  category: Category;
-  price: number;
-  type: TransactionType;
-}
+export type CreateTransactionData = TransactionBody;
 
 export interface TransactionFilters {
   query: string;
   type: TransactionTypeFilter;
   sort: TransactionSortOrder;
-}
-
-export interface TransactionSummary {
-  income: number;
-  outcome: number;
-  total: number;
-}
-
-export interface PaymentOverview {
-  unpaidTotal: number;
-  unpaidCount: number;
-  outcomeCount: number;
 }
 
 function toParams({ query, type, sort }: TransactionFilters) {

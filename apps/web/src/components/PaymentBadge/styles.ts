@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { defaultTheme } from "../../styles/themes/default";
-import { PaymentStatus } from "../../utils/paymentStatus";
+import { PaymentStatus } from "@dt-money/shared";
 
 const statusColor: Record<PaymentStatus, keyof typeof defaultTheme> = {
   paid: "green-300",

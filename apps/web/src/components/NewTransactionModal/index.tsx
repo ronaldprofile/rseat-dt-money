@@ -7,7 +7,7 @@ import {
   useUpdateTransaction,
 } from "../../hooks/useTransactionMutations";
 import { Transaction } from "../../services/transactions";
-import { CATEGORIES } from "../../constants/categories";
+import { CATEGORIES } from "@dt-money/shared";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as zod from "zod";
 import * as N from "./styles";

@@ -1,7 +1,8 @@
+import { MonthlyGoals } from "@dt-money/shared";
 import { MonthKey } from "../utils/month";
 import { api } from "./api";
 
-export type MonthlyGoals = Record<MonthKey, number>;
+export type { MonthlyGoals };
 
 export async function fetchGoals() {
   const { data } = await api.get<MonthlyGoals>("/goals");
