@@ -12,6 +12,7 @@
     "lint:fix": "eslint src --ext .tsx,.ts --fix"
   },
   "dependencies": {
+    "@dt-money/shared": "*",
     "@hookform/resolvers": "^2.9.7",
     "@radix-ui/react-dialog": "^1.0.0",
     "@radix-ui/react-radio-group": "^1.0.0",
