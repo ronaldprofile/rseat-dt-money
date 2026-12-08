@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { prisma } from '../src/database.js'
-import { transactionBodySchema } from '../src/schemas/transaction.js'
-import { goalBodySchema, goalParamsSchema } from '../src/schemas/goal.js'
+import {
+  goalBodySchema,
+  goalParamsSchema,
+  transactionBodySchema,
+} from '@dt-money/shared'
 import { toCents } from '../src/utils/money.js'
 
 // local-storage-data.js is a dump of the front's localStorage

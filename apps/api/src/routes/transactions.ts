@@ -5,7 +5,10 @@ import {
   idParamsSchema,
   listQuerySchema,
   transactionBodySchema,
-} from '../schemas/transaction.js'
+  type PaymentOverview as PaymentOverviewResponse,
+  type Transaction as TransactionResponse,
+  type TransactionSummary,
+} from '@dt-money/shared'
 import { fromCents, toCents } from '../utils/money.js'
 import {
   getPaymentOverview,
@@ -23,13 +26,17 @@ const orderBy: Record<
   'price-asc': [{ priceCents: 'asc' }, { id: 'desc' }],
 }
 
-function toResponse(transaction: Transaction, payment?: OutcomePayment) {
+function toResponse(
+  transaction: Transaction,
+  payment?: OutcomePayment
+): TransactionResponse {
   return {
     id: transaction.id,
     description: transaction.description,
-    category: transaction.category,
+    // Prisma stores both as plain strings; the body schema keeps them valid
+    category: transaction.category as TransactionResponse['category'],
     price: fromCents(transaction.priceCents),
-    type: transaction.type,
+    type: transaction.type as TransactionResponse['type'],
     created_at: transaction.createdAt.toISOString(),
     ...(payment && {
       paymentStatus: payment.status,
@@ -76,7 +83,7 @@ export async function transactionsRoutes(app: FastifyInstance) {
     )
   })
 
-  app.get('/transactions/summary', async (request) => {
+  app.get('/transactions/summary', async (request): Promise<TransactionSummary> => {
     const query = listQuerySchema.parse(request.query)
     const transactions = await findFiltered(query)
 
@@ -94,7 +101,7 @@ export async function transactionsRoutes(app: FastifyInstance) {
     }
   })
 
-  app.get('/transactions/payment-overview', async () => {
+  app.get('/transactions/payment-overview', async (): Promise<PaymentOverviewResponse> => {
     const overview = await getOverview()
 
     return {

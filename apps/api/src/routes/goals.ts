@@ -1,10 +1,15 @@
 import type { FastifyInstance } from 'fastify'
 import { prisma } from '../database.js'
-import { goalBodySchema, goalParamsSchema } from '../schemas/goal.js'
+import {
+  goalBodySchema,
+  goalParamsSchema,
+  type Goal,
+  type MonthlyGoals,
+} from '@dt-money/shared'
 import { fromCents, toCents } from '../utils/money.js'
 
 export async function goalsRoutes(app: FastifyInstance) {
-  app.get('/goals', async () => {
+  app.get('/goals', async (): Promise<MonthlyGoals> => {
     const goals = await prisma.goal.findMany()
 
     return Object.fromEntries(
@@ -12,7 +17,7 @@ export async function goalsRoutes(app: FastifyInstance) {
     )
   })
 
-  app.put('/goals/:month', async (request) => {
+  app.put('/goals/:month', async (request): Promise<Goal> => {
     const { month } = goalParamsSchema.parse(request.params)
     const { value } = goalBodySchema.parse(request.body)
 
